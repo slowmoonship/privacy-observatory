@@ -156,7 +156,7 @@ def refresh(source, destination, end, *, site_as_of=None):
                        (r["transaction_count"], r["current_supply_native"]) for r in incoming}
             changed = refresh_economics(stage / ECONOMICS, end, site_as_of, network=network)
             print(f"economics status={'updated' if changed else 'unchanged'} latest={end}", flush=True)
-        emit(stage, Path(scratch) / "verify")
+        emit(stage, Path(scratch) / "verify", legacy_only=site_as_of is None)
         stage.rename(destination)
 
 
@@ -168,7 +168,12 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     end = now.date() - dt.timedelta(days=1)
     try:
-        refresh(args.source, args.output, end, site_as_of=now)
+        from prepare_public_site import V11
+        if (args.source / V11[0] / "manifest.json").is_file():
+            from refresh_v11 import refresh as unified_refresh
+            unified_refresh(args.source, args.output, end)
+        else:
+            refresh(args.source, args.output, end, site_as_of=now)
     except Exception as exc:
         raise SystemExit(f"Coin Metrics refresh/publication rejected for {end}. Previous complete inputs retained. {exc}") from exc
 

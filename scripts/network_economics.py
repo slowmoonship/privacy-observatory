@@ -54,16 +54,20 @@ def days(start, end):
     return [start + dt.timedelta(days=offset) for offset in range((end - start).days + 1)]
 
 
-def source_url(asset, start, end):
-    return CM + "?" + urlencode(dict(assets=asset, metrics=",".join(INPUTS), frequency="1d",
-                                     start_time=start, end_time=end, page_size=500))
+def source_url(asset, start, end, *, fields=INPUTS, page_size=500):
+    return CM + "?" + urlencode(dict(assets=asset, metrics=",".join(fields), frequency="1d",
+                                     start_time=start, end_time=end, page_size=page_size))
 
 
-def fetch_days(asset, start, end):
-    url = source_url(asset, start, end)
+def fetch_days(asset, start, end, *, max_pages=8):
+    return collect_days(asset, start, end, max_pages=max_pages)[0]
+
+
+def collect_days(asset, start, end, *, fields=INPUTS, page_size=500, max_pages=32):
+    url = source_url(asset, start, end, fields=fields, page_size=page_size)
     seen, rows = set(), {}
     while url:
-        if url in seen or len(seen) >= 8 or urlsplit(url)._replace(query="").geturl() != CM:
+        if url in seen or len(seen) >= max_pages or urlsplit(url)._replace(query="").geturl() != CM:
             raise ValueError("Unexpected Coin Metrics pagination link")
         seen.add(url)
         page = json.loads(fetch(url))
@@ -76,7 +80,9 @@ def fetch_days(asset, start, end):
             if not start <= day <= end or day in rows:
                 raise ValueError(f"Unexpected or duplicate day: {asset}/{day}")
             row = {}
-            for key in INPUTS:
+            for key in fields:
+                if key not in raw:
+                    raise ValueError(f"Missing source field: {key} at {asset}/{day}")
                 value = raw[key]
                 if value is not None and (not isinstance(value, str) or len(value) > 64
                                           or not NUMBER.fullmatch(value) or Decimal(value) < 0):
@@ -86,10 +92,12 @@ def fetch_days(asset, start, end):
                 row[key] = Decimal(value) if value is not None else None
             rows[day] = row
         url = page.get("next_page_url")
-    if start not in rows or end not in rows or any(rows[end][field] is None for field in INPUTS):
+        if not url and page.get("next_page_token"):
+            raise ValueError("Incomplete Coin Metrics pagination link")
+    if start not in rows or end not in rows or any(rows[end][field] is None for field in fields):
         raise ValueError(f"Coin Metrics did not provide both boundaries and a complete last day for {asset}")
     print(f"{asset}: {len(seen)} pages, {len(rows)}/{(end - start).days + 1} UTC asset-days", flush=True)
-    return rows
+    return rows, len(seen)
 
 
 def divide(numerator, denominator):
@@ -204,6 +212,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parents[1] / "datasets" / FILENAME)
     args = parser.parse_args()
+    if (args.output.resolve().parent / "privacy_network_economics_daily" / "manifest.json").exists():
+        parser.error("Use refresh_v11.py for a V1.1 publication unit")
     now = dt.datetime.now(dt.timezone.utc)
     try:
         changed = refresh(args.output, now.date() - dt.timedelta(days=1), now)

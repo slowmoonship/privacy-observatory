@@ -11,7 +11,9 @@ import pyarrow as pa
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from export_public_inputs import export
-from prepare_public_site import CATALOG, PROTOCOL_DEPLOYMENTS, POOL_STATUS, POOL_STATUS_FILE, emit, read, validate_source, verify_dist
+from prepare_public_site import CATALOG, PROTOCOL_DEPLOYMENTS, POOL_STATUS, POOL_STATUS_FILE, V11, emit, read, validate_source, verify_dist
+
+from v11_site import BUNDLES, bundle_filenames, checked_bundle, economics_window, reconcile, technology_rows
 
 ARGS = None
 
@@ -30,6 +32,12 @@ class PublicSiteTests(unittest.TestCase):
             if policy["status"] == "Blocked":
                 self.assertFalse(item["downloads"])
                 self.assertNotIn(name, chart)
+                continue
+            if name in V11:
+                rows, manifest, _ = checked_bundle(folder, name)
+                self.assertEqual(item["rows"], len(rows))
+                self.assertEqual(item["primary_key"], manifest["primary_key"])
+                self.assertEqual(item["updated"], manifest["observed_through_utc"])
                 continue
             rows, _, _ = validate_source(folder, name, read(folder / "manifest.json"))
             self.assertEqual(item["rows"], len(rows))
@@ -96,6 +104,14 @@ class PublicSiteTests(unittest.TestCase):
                 manifest = read(ARGS.dist / "datasets" / name / "manifest.json")
                 with tempfile.TemporaryDirectory() as scratch:
                     folder = Path(scratch)
+                    if name in V11:
+                        for filename in bundle_filenames(name):
+                            origin = (ARGS.downloads / view if filename.endswith((".csv", ".parquet")) else
+                                      ARGS.dist / "datasets" / name) / filename
+                            shutil.copyfile(origin, folder / filename)
+                        rows, _, _ = checked_bundle(folder, name)
+                        self.assertEqual(len(rows), manifest["rows"])
+                        continue
                     for filename in (f"{name}.csv", f"{name}.parquet", "schema.json"):
                         origin = (ARGS.downloads / view if filename != "schema.json" else
                                   ARGS.dist / "datasets" / name) / filename
@@ -106,6 +122,62 @@ class PublicSiteTests(unittest.TestCase):
                     market = next(field for field in schema["fields"] if field["name"] == "market_cap_usd")
                     self.assertEqual(market["type"], str(pa.decimal128(38, 27)))
                     self.assertTrue(nulls["market_cap_usd"] > 0)
+
+
+    def test_v11_full_history_and_same_snapshot_projections(self):
+        from datetime import date
+        from decimal import Decimal
+        from build_v11_datasets import DISPLAY_FIELDS
+        from network_economics import FILENAME, DISPLAY_DAYS
+
+        release = ARGS.dist / "datasets"
+        index = read(release / "index.json")
+        self.assertEqual(sum(bool(item["downloads"]) for item in index), 5)
+        econ, tech = BUNDLES
+        rows, manifest, _ = checked_bundle(release / econ, econ)
+        by_day = {(r["asset"], str(r["date_utc"])): r for r in rows}
+        view = read(release / FILENAME)
+        self.assertEqual(view, economics_window(rows, manifest))
+        for asset, points in view["series"].items():
+            self.assertEqual(len(points), DISPLAY_DAYS)
+            for day, *values in points:
+                self.assertEqual([None if value is None else Decimal(value) for value in values],
+                                 [by_day[asset, day][column] for column in DISPLAY_FIELDS.values()])
+        legacy = {name: validate_source(release / name, name, read(release / name / "manifest.json"))[0]
+                  for name in ("privacy_market_daily", "privacy_network_daily")}
+        reconcile(rows, legacy)
+        legacy["privacy_network_daily"][0]["transaction_count"] += 1
+        with self.assertRaisesRegex(ValueError, "Shared inputs disagree"):
+            reconcile(rows, legacy)
+
+        facts, proof, _ = checked_bundle(release / tech, tech)
+        chart = read(release / "chart-data.json")
+        projected = chart[tech]
+        self.assertEqual(projected, technology_rows(facts, date.fromisoformat(proof["observed_through_utc"])))
+        self.assertEqual(len(projected), 6)
+        by_id = {r["fact_id"]: r for r in facts}
+        for row in projected:
+            for asset in ("xmr", "zec"):
+                for fact in row[asset]:
+                    self.assertEqual(fact["value"], by_id[fact["id"]]["value"])
+                    self.assertEqual(fact["status"], by_id[fact["id"]]["feature_status"])
+                    self.assertEqual(fact["source_url"], by_id[fact["id"]]["source_url"])
+
+    def test_v11_rejects_nonpublic_metadata(self):
+        from prepare_public_site import digest, write
+
+        name = V11[0]
+        with tempfile.TemporaryDirectory() as scratch:
+            folder = Path(scratch) / name
+            shutil.copytree(ARGS.dist / "datasets" / name, folder)
+            quality = read(folder / "quality_report.json")
+            quality["checks"]["private_response"] = "not permitted"
+            write(folder / "quality_report.json", quality)
+            manifest = read(folder / "manifest.json")
+            manifest["files"]["quality_report.json"] = digest(folder / "quality_report.json")
+            write(folder / "manifest.json", manifest)
+            with self.assertRaisesRegex(ValueError, "Unexpected public quality metadata"):
+                checked_bundle(folder, name)
 
 
 if __name__ == "__main__":

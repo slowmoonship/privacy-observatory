@@ -1,0 +1,191 @@
+{
+  "dataset_id": "privacy_technology_registry",
+  "version": "1.1.0",
+  "rows": 41,
+  "primary_key": [
+    "asset",
+    "fact_id",
+    "revision"
+  ],
+  "coverage": {
+    "xmr": {
+      "rows": 18,
+      "verified_from": "2026-11-26T11:15:31+00:00",
+      "verified_through": "2026-11-26T11:15:31+00:00",
+      "by_category": {
+        "consensus": 3,
+        "transaction_protection": 5,
+        "privacy_mode": 1,
+        "issuance": 3,
+        "upgrade": 2,
+        "anonymity_set": 2,
+        "selective_disclosure": 2
+      },
+      "by_status": {
+        "mainnet": 15,
+        "testing": 2,
+        "development": 1
+      },
+      "missing_effective_date": 14
+    },
+    "zec": {
+      "rows": 23,
+      "verified_from": "2026-11-26T11:15:31+00:00",
+      "verified_through": "2026-11-26T11:19:06+00:00",
+      "by_category": {
+        "selective_disclosure": 3,
+        "issuance": 3,
+        "pool": 5,
+        "upgrade": 2,
+        "privacy_mode": 1,
+        "anonymity_set": 1,
+        "consensus": 2,
+        "transaction_protection": 6
+      },
+      "by_status": {
+        "mainnet": 18,
+        "roadmap": 2,
+        "deprecated": 1,
+        "testing": 1,
+        "development": 1
+      },
+      "missing_effective_date": 12
+    }
+  },
+  "sources": [
+    {
+      "url": "https://docs.getmonero.org/rpc-library/wallet-rpc/",
+      "source_type": "project_docs"
+    },
+    {
+      "url": "https://docs.getmonero.org/technical-specs/",
+      "source_type": "project_docs"
+    },
+    {
+      "url": "https://github.com/ZcashFoundation/zebra/pull/10628",
+      "source_type": "official_repo"
+    },
+    {
+      "url": "https://github.com/ZcashFoundation/zebra/releases/tag/v6.0.0",
+      "source_type": "client_release"
+    },
+    {
+      "url": "https://github.com/ZcashFoundation/zebra/releases/tag/v7.0.0",
+      "source_type": "client_release"
+    },
+    {
+      "url": "https://github.com/monero-project/monero/pull/11440",
+      "source_type": "official_repo"
+    },
+    {
+      "url": "https://github.com/seraphis-migration/monero/releases/tag/v0.19.0.0-beta.3.1",
+      "source_type": "client_release"
+    },
+    {
+      "url": "https://qed-it.com/zsa-hub/",
+      "source_type": "project_docs"
+    },
+    {
+      "url": "https://www.getmonero.org/2022/04/20/network-upgrade-july-2022.html",
+      "source_type": "upgrade_notice"
+    },
+    {
+      "url": "https://www.getmonero.org/resources/about/",
+      "source_type": "project_docs"
+    },
+    {
+      "url": "https://www.getmonero.org/resources/moneropedia/tail-emission.html",
+      "source_type": "project_docs"
+    },
+    {
+      "url": "https://www.getmonero.org/resources/moneropedia/viewkey.html",
+      "source_type": "project_docs"
+    },
+    {
+      "url": "https://zips.z.cash/protocol/protocol.pdf",
+      "source_type": "protocol_spec"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0218",
+      "source_type": "proposal"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0224",
+      "source_type": "proposal"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0226",
+      "source_type": "proposal"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0237",
+      "source_type": "proposal"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0258",
+      "source_type": "proposal"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0259",
+      "source_type": "proposal"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0311",
+      "source_type": "proposal"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0315",
+      "source_type": "proposal"
+    },
+    {
+      "url": "https://zips.z.cash/zip-0316",
+      "source_type": "proposal"
+    }
+  ],
+  "license": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "SlowMoonShip Privacy Observatory (original summaries and compilation)",
+    "third_party": "Linked documents and code retain their individual terms."
+  },
+  "calculation": {
+    "version": "1",
+    "producer_sha256": "097a19fa3c209353408d7daeed97ee2b6b8686c3e799897aa987303fb5dceb1c",
+    "registry_input_sha256": "c69a1754ea2de6bf75d76c2d7c84381f256b9cf318da71de3c565df772b326f1",
+    "pyarrow": "22.0.0"
+  },
+  "observed_at": "2026-11-26T11:19:06+00:00",
+  "observed_through_utc": "2026-11-26",
+  "release_status": "public",
+  "known_limits": [
+    "Selected facts as of verification, not a complete protocol history.",
+    "Wallet disclosure varies by implementation.",
+    "Mechanisms carry no anonymity guarantee."
+  ],
+  "files": {
+    "README.md": {
+      "sha256": "fac9ff2c046a594c6eeb3a90d4ef65e62d5f83fafaeb2f38f500b21b774fc956",
+      "bytes": 720
+    },
+    "methodology.md": {
+      "sha256": "28e094d707ff2a134cf8ae190b6773df3628a50ff091fc6673553f98b35ed8ea",
+      "bytes": 1870
+    },
+    "privacy_technology_registry.csv": {
+      "sha256": "7b57e3a62b322b757b6f64294bd98feaef13b31d86c15bd9a440eb3674374bc5",
+      "bytes": 11978
+    },
+    "privacy_technology_registry.parquet": {
+      "sha256": "1ee76a1ad2966fb129763618b7d82aee6896b5e9b9cb4794939daa2332bb7d26",
+      "bytes": 10022
+    },
+    "quality_report.json": {
+      "sha256": "725391b08cb08dd4858a48b0fb22543eb97ab6f4d5baa91514bcb9df3d0dda4d",
+      "bytes": 1503
+    },
+    "schema.json": {
+      "sha256": "dcdd4d6ee11b4f8a5348946bb4f487962cb7ca39d844fbc6d3e742d9a4952281",
+      "bytes": 2168
+    }
+  }
+}

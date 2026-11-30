@@ -1,0 +1,123 @@
+{
+  "dataset_id": "privacy_technology_registry",
+  "version": "1.1.0",
+  "primary_key": [
+    "asset",
+    "fact_id",
+    "revision"
+  ],
+  "csv": {
+    "encoding": "UTF-8",
+    "null": "",
+    "dates": "ISO 8601"
+  },
+  "fields": [
+    {
+      "name": "asset",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "fact_id",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "revision",
+      "type": "int32",
+      "nullable": false
+    },
+    {
+      "name": "category",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "feature",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "feature_status",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "protocol_version",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "effective_date",
+      "type": "date32[day]",
+      "nullable": true
+    },
+    {
+      "name": "effective_height",
+      "type": "int64",
+      "nullable": true
+    },
+    {
+      "name": "effective_to",
+      "type": "date32[day]",
+      "nullable": true
+    },
+    {
+      "name": "verified_at",
+      "type": "timestamp[ms, tz=UTC]",
+      "nullable": false
+    },
+    {
+      "name": "source_url",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "source_type",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "limitations",
+      "type": "string",
+      "nullable": true
+    }
+  ],
+  "enum_values": {
+    "asset": [
+      "xmr",
+      "zec"
+    ],
+    "category": [
+      "privacy_mode",
+      "transaction_protection",
+      "anonymity_set",
+      "selective_disclosure",
+      "consensus",
+      "issuance",
+      "pool",
+      "upgrade"
+    ],
+    "feature_status": [
+      "mainnet",
+      "development",
+      "testing",
+      "roadmap",
+      "deprecated",
+      "unverified"
+    ],
+    "source_type": [
+      "protocol_spec",
+      "proposal",
+      "client_release",
+      "official_repo",
+      "upgrade_notice",
+      "project_docs"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "dataset_id": "privacy_technology_registry",
+  "version": "1.1.0",
+  "source_observed_at": "2026-11-26T11:19:06+00:00",
+  "coverage": {
+    "xmr": {
+      "rows": 18,
+      "verified_from": "2026-11-26T11:15:31+00:00",
+      "verified_through": "2026-11-26T11:15:31+00:00",
+      "by_category": {
+        "consensus": 3,
+        "transaction_protection": 5,
+        "privacy_mode": 1,
+        "issuance": 3,
+        "upgrade": 2,
+        "anonymity_set": 2,
+        "selective_disclosure": 2
+      },
+      "by_status": {
+        "mainnet": 15,
+        "testing": 2,
+        "development": 1
+      },
+      "missing_effective_date": 14
+    },
+    "zec": {
+      "rows": 23,
+      "verified_from": "2026-11-26T11:15:31+00:00",
+      "verified_through": "2026-11-26T11:19:06+00:00",
+      "by_category": {
+        "selective_disclosure": 3,
+        "issuance": 3,
+        "pool": 5,
+        "upgrade": 2,
+        "privacy_mode": 1,
+        "anonymity_set": 1,
+        "consensus": 2,
+        "transaction_protection": 6
+      },
+      "by_status": {
+        "mainnet": 18,
+        "roadmap": 2,
+        "deprecated": 1,
+        "testing": 1,
+        "development": 1
+      },
+      "missing_effective_date": 12
+    }
+  },
+  "checks": {
+    "primary_key": "passed",
+    "typed_full_readback": "passed",
+    "utf8_and_nulls": "passed",
+    "fixed_input_sha256": "passed",
+    "fact_taxonomy_and_dates": "passed",
+    "official_url_shape": "passed",
+    "revision_and_mainnet_boundaries": "passed"
+  }
+}

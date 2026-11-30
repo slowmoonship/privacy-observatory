@@ -138,7 +138,8 @@ class EconomicsTests(unittest.TestCase):
     def test_no_timestamp_only_write_and_failure_preserves_snapshot(self):
         data = json.loads((ROOT / "datasets" / economics.FILENAME).read_text())
         day = dt.date.fromisoformat(data["data_as_of"])
-        now = dt.datetime.fromisoformat(data["fetched_at"]) + dt.timedelta(seconds=1)
+        now = dt.datetime.combine(day + dt.timedelta(days=1), dt.time(12), tzinfo=dt.timezone.utc)
+        data["fetched_at"] = now.isoformat()
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / economics.FILENAME
             with patch.object(economics, "build", return_value=data):

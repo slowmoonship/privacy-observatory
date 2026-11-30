@@ -104,18 +104,18 @@ export function ResearchChart({mode, data, network, dataset}: {
             <option value="xmr">Monero · XMR</option><option value="zec">Zcash · ZEC</option>
           </select>}
           <RangeSelect label={isActivity ? '网络活动时间范围' : '网络经济时间范围'} value={range}
-            onChange={setRange} full={isLegacy ? '完整历史' : '全部展示期'}/>
+            onChange={setRange} full={isLegacy ? '完整历史' : '三年展示期'}/>
         </div>
       </div>
       <MetricTile items={items} unit={unit} digits={digits}/>
       <Chart items={items} range={range} unit={unit} label={selected.label} digits={digits}/>
       <ChartSource data={data} points={items} legacy={isLegacy}/>
-      {isLegacy ? <DatasetLinks data={dataset} fullHistory/> : <p className="muted-note">网页展示数据 · V1.1 计划提供研究数据下载。</p>}
+      <DatasetLinks data={dataset} fullHistory/>
     </article>
   </section>;
 }
 
-export function Hashrate({data}: {data?: Economics}) {
+export function Hashrate({data, dataset}: {data?: Economics; dataset?: Dataset}) {
   const [asset, setAsset] = useState<Asset>('xmr');
   const [range, setRange] = useState('365');
   const items = useMemo(() => [{asset, points: series(data, undefined, asset, 'hashrate')}], [asset, data]);
@@ -129,11 +129,11 @@ export function Hashrate({data}: {data?: Economics}) {
       <select aria-label="算力网络" value={asset} onChange={e => setAsset(e.target.value as Asset)}>
         <option value="xmr">Monero · RandomX</option><option value="zec">Zcash · Equihash</option>
       </select>
-      <RangeSelect label="算力时间范围" value={range} onChange={setRange} full="全部展示期"/>
+      <RangeSelect label="算力时间范围" value={range} onChange={setRange} full="三年展示期"/>
     </div></div>
     <MetricTile items={items} unit={unit} digits={2}/>
     <Chart items={items} range={range} unit={unit} label={assetNames[asset] + ' 算力趋势'}/>
     <ChartSource data={data} points={items}/>
-    <p className="muted-note">网页展示数据 · V1.1 计划提供研究数据下载。</p>
+    <DatasetLinks data={dataset} fullHistory/>
   </article>;
 }

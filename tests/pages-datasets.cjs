@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 
 const base = process.env.PHASE3_BASE_URL || 'http://127.0.0.1:8765/privacy-observatory/';
 const downloads = process.env.PHASE3_DOWNLOAD_DIR;
-const screenshots = process.env.PHASE2_SCREENSHOTS;
+const screenshots = process.env.PHASE3_SCREENSHOTS || process.env.PHASE2_SCREENSHOTS;
 
 async function tooltip(page, selector, unit) {
   const chart = page.locator(selector + ' .chart');
@@ -24,7 +24,7 @@ async function dataDownloads(page, mode) {
   const out = path.join(downloads, mode);
   await fs.mkdir(out, {recursive: true});
   const links = page.locator('#datasets a[download]');
-  assert.equal(await links.count(), 6);
+  assert.equal(await links.count(), 10);
   for (const link of await links.all()) {
     const [, id, filename] = (await link.getAttribute('href')).match(/datasets\/([^/]+)\/([^/]+)$/);
     const pending = page.waitForEvent('download');
@@ -100,7 +100,7 @@ async function main() {
       assert.equal(await page.locator('#pools a[download]').count(), 0);
       assert((await page.locator('link[rel=icon]').getAttribute('href')).startsWith('data:'));
       await page.getByRole('heading', {name: '数据集目录'}).waitFor();
-      assert.equal(await page.locator('#datasets article').count(), 4);
+      assert.equal(await page.locator('#datasets article').count(), 6);
       await page.getByRole('link', {name: '数据集目录 ↘'}).click();
       assert.equal(new URL(page.url()).hash, '#datasets');
 
@@ -129,6 +129,26 @@ async function main() {
         await card.locator('summary').click();
       }
 
+      assert.equal(await page.locator('#design .technology-row').count(), 6);
+      for (const row of charts.privacy_technology_registry) {
+        for (const asset of ['xmr', 'zec']) {
+          for (const fact of row[asset]) {
+            const text = await page.locator(`[data-fact-id="${fact.id}"]`).textContent();
+            assert(text.includes(fact.value));
+            if (fact.status !== 'mainnet') assert(text.includes(fact.status_label));
+          }
+        }
+      }
+      for (const item of catalog.filter(item => item.status !== 'Blocked')) {
+        const card = page.locator('#datasets article').filter({has: page.getByRole('heading', {name: item.title, exact: true})});
+        assert.match(await card.innerText(), new RegExp(item.updated));
+        assert.equal(await card.locator('a[download]').count(), 2);
+        if (item.source.license_url) {
+          assert.equal(await card.locator(`a[href="${item.source.license_url}"]`).count(), 1);
+          const response = await page.request.get(item.source.license_url);
+          assert.equal(response.status(), 200);
+        }
+      }
       await page.getByLabel('市值时间范围').selectOption('all');
       await tooltip(page, '#compare', 'USD');
       for (const [section, metricLabel, fields, rangeLabel] of [
@@ -153,7 +173,9 @@ async function main() {
             assert.equal(await card.getAttribute('data-date'), day);
             assert.equal(await card.getAttribute('data-value'), value);
           }
-          assert.equal(await chartCard.locator('a[download]').count(), econ.columns.includes(field) ? 0 : 2);
+          const chartDownloads = await chartCard.locator('a[download]').evaluateAll(links => links.map(link => link.href));
+          assert.equal(chartDownloads.length, 2);
+          assert(chartDownloads.every(url => url.includes('/privacy_network_economics_daily/')));
         }
         await page.getByLabel(rangeLabel).selectOption('90');
         await page.getByLabel(rangeLabel).selectOption('all');
@@ -179,19 +201,28 @@ async function main() {
 
       const hrefs = await page.locator('a[href^="/privacy-observatory/datasets/"]').evaluateAll(links =>
         [...new Set(links.map(link => link.href))]);
-      assert.equal(hrefs.length, 22);
+      const indexLinks = catalog.flatMap(item => [...Object.values(item.downloads), ...Object.values(item.documents)]
+        .map(file => base + 'datasets/' + item.id + '/' + file));
+      assert.deepEqual(hrefs.sort(), [...new Set(indexLinks)].sort());
       for (const url of hrefs) {
         const response = await page.request.get(url);
         assert.equal(response.status(), 200, url);
         if (url.endsWith('.html')) {
-          assert.match(await response.text(), /<h1>.+<\/h1>/);
+          const document = await response.text();
+          assert.match(document, /<h1>.+<\/h1>/);
+          for (const [, href] of document.matchAll(/<a href="([^"]+)"/g)) {
+            const child = new URL(href, url);
+            child.hash = '';
+            if (child.href.startsWith(base)) assert.equal((await page.request.get(child.href)).status(), 200, child.href);
+          }
         }
       }
       await dataDownloads(page, mode);
       assert.equal(catalog.filter(r => r.status === 'Blocked').length, 1);
       for (const resource of ['data/pools.json', 'datasets/zcash_value_pools_daily/zcash_value_pools_daily.csv',
         'datasets/zcash_value_pools_daily/zcash_value_pools_daily.parquet', 'datasets/audit_phase2/evidence.json',
-        'datasets/_sources/coin_metrics_pages.json.gz', 'docs/v1.0-phase1/evidence.json']) {
+        'datasets/_sources/coin_metrics_pages.json.gz', 'docs/v1.0-phase1/evidence.json', 'docs/v1.1-phase2/historical-audit.md',
+        'datasets/privacy_network_economics_daily/capture.json']) {
         assert.equal((await page.request.get(base + resource)).status(), 404, resource);
       }
       assert.deepEqual(widgetRequests, [], 'third-party widget must not contact its host by default');
@@ -216,19 +247,33 @@ async function main() {
         await page.screenshot({path: path.join(screenshots, mode + '.png'), fullPage: true});
       }
 
+      await page.getByRole('button', {name: '关闭挂件'}).click();
+      const embed = 'https://zeczcash.com/embed/shielded-supply?theme=light';
+      await page.route(embed, route => route.abort());
+      const failedWidget = page.waitForEvent('requestfailed', request => request.url() === embed);
+      await page.getByRole('button', {name: '加载 ZecZcash 挂件'}).click();
+      await failedWidget;
+      assert.equal(await page.getByRole('link', {name: '打开 ZecZcash 原页面'}).getAttribute('href'),
+        'https://zeczcash.com/shielded');
+      assert.equal(await page.locator('#datasets a[download]').count(), 10);
+      await page.getByRole('button', {name: '关闭挂件'}).click();
+      await page.unroute(embed);
+      // Ignore only the intentional cross-origin network failure.
+      assert(failures.every(message => /ERR_(ABORTED|FAILED)/.test(message)), failures.join('\n'));
+      failures.length = 0;
       await poolStates(page);
       assert.deepEqual(failures, []);
       await page.route('**/datasets/network-economics.json', route => route.fulfill({status: 503, body: '{}'}));
       await page.reload();
       await page.getByText('部分研究数据暂不可用，缺失值保留为空。').waitFor();
       await page.locator('#economics .chart-empty').waitFor();
-      await page.waitForFunction(() => document.querySelectorAll('#datasets a[download]').length === 6);
+      await page.waitForFunction(() => document.querySelectorAll('#datasets a[download]').length === 10);
       await page.route('**/datasets/chart-data.json', route => route.fulfill({status: 503, body: '{}'}));
       await page.reload();
       await page.getByText('部分研究数据暂不可用，缺失值保留为空。').waitFor();
       assert((await page.locator('[data-asset=xmr] [data-metric=market_cap_usd]').innerText()).includes('—'));
       await context.close();
-      console.log(mode, width, height, 'metrics, 4 chart tooltips, 6 downloads, 22 links, pool states and layout passed');
+      console.log(mode, width, height, 'metrics, 4 chart tooltips, 10 downloads, all data links, pool states and layout passed');
     }
   } finally {
     await browser.close();

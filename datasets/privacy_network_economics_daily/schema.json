@@ -1,0 +1,167 @@
+{
+  "dataset_id": "privacy_network_economics_daily",
+  "version": "1.1.0",
+  "primary_key": [
+    "asset",
+    "date_utc"
+  ],
+  "csv": {
+    "encoding": "UTF-8",
+    "null": "",
+    "dates": "ISO 8601"
+  },
+  "fields": [
+    {
+      "name": "date_utc",
+      "type": "date32[day]",
+      "nullable": false
+    },
+    {
+      "name": "asset",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "transaction_count",
+      "type": "int64",
+      "nullable": true,
+      "source": "TxCnt",
+      "unit": "transactions/day",
+      "description": "非 coinbase 链上交易笔数",
+      "null_rule": "缺源行或源字段"
+    },
+    {
+      "name": "transaction_count_ma7",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "unit": "transactions/day",
+      "description": "连续 7 个 UTC 日均值",
+      "inputs": [
+        "TxCnt"
+      ],
+      "null_rule": "见 methodology.md"
+    },
+    {
+      "name": "transaction_count_ma30",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "unit": "transactions/day",
+      "description": "连续 30 个 UTC 日均值",
+      "inputs": [
+        "TxCnt"
+      ],
+      "null_rule": "见 methodology.md"
+    },
+    {
+      "name": "block_count",
+      "type": "int64",
+      "nullable": true,
+      "source": "BlkCnt",
+      "unit": "blocks/day",
+      "description": "主链区块数",
+      "null_rule": "缺源行或源字段"
+    },
+    {
+      "name": "fee_total_native",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "source": "FeeTotNtv",
+      "unit": "native/day",
+      "description": "支付手续费，包括按协议移出流通的部分",
+      "null_rule": "缺源行或源字段"
+    },
+    {
+      "name": "fee_mean_native",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "unit": "native/transaction",
+      "description": "同日原生币手续费除以交易数",
+      "inputs": [
+        "FeeTotNtv",
+        "TxCnt"
+      ],
+      "null_rule": "见 methodology.md"
+    },
+    {
+      "name": "fee_total_usd",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "unit": "USD/day",
+      "description": "同日手续费乘以日末参考价",
+      "inputs": [
+        "FeeTotNtv",
+        "PriceUSD"
+      ],
+      "null_rule": "见 methodology.md"
+    },
+    {
+      "name": "fee_mean_usd",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "unit": "USD/transaction",
+      "description": "同日原生币手续费乘以日末参考价，再除以交易数",
+      "inputs": [
+        "FeeTotNtv",
+        "PriceUSD",
+        "TxCnt"
+      ],
+      "null_rule": "见 methodology.md"
+    },
+    {
+      "name": "issuance_native",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "source": "IssTotNtv",
+      "unit": "native/day",
+      "description": "来源定义的总发行，涵盖协议分配",
+      "null_rule": "缺源行或源字段"
+    },
+    {
+      "name": "current_supply_native",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "source": "SplyCur",
+      "unit": "native",
+      "description": "Coin Metrics 当前供应",
+      "null_rule": "缺源行或源字段"
+    },
+    {
+      "name": "supply_growth_365d_pct",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "unit": "percent",
+      "description": "准确相隔 365 个 UTC 日的供应量变动百分比",
+      "inputs": [
+        "SplyCur"
+      ],
+      "null_rule": "见 methodology.md"
+    },
+    {
+      "name": "hash_rate",
+      "type": "decimal128(38, 19)",
+      "nullable": true,
+      "source": "HashRate",
+      "unit": {
+        "xmr": "H/s",
+        "zec": "GSol/s"
+      },
+      "description": "来源估计的日均算力，适用于各链自身",
+      "null_rule": "缺源行或源字段"
+    },
+    {
+      "name": "reference_price_usd",
+      "type": "decimal128(38, 18)",
+      "nullable": true,
+      "source": "PriceUSD",
+      "unit": "USD/native",
+      "description": "该 UTC 日末参考价",
+      "null_rule": "缺源行或源字段"
+    }
+  ],
+  "enum_values": {
+    "asset": [
+      "xmr",
+      "zec"
+    ]
+  }
+}

@@ -20,10 +20,14 @@ type Protocol = {
   supported_assets: string;
   verified_utc: string;
 };
+type Fact = {id: string; feature: string; value: string; status: string; status_label: string;
+  source_url: string; limitations: string | null};
+type Technique = {label: string; xmr: Fact[]; zec: Fact[]};
 type ChartData = {
   privacy_market_daily: DailySeries;
   privacy_network_daily: DailySeries;
   privacy_protocol_registry: Protocol[];
+  privacy_technology_registry: Technique[];
 };
 
 async function readSite<T>(file: string, signal: AbortSignal): Promise<T> {
@@ -32,39 +36,26 @@ async function readSite<T>(file: string, signal: AbortSignal): Promise<T> {
   return response.json();
 }
 
-const technique = [
-  {label: '隐私模式', xmr: '常规交易默认使用链上隐私机制。', zec: '支持透明、屏蔽与混合交易，混合交易的透明一侧可见。'},
-  {label: '发送者、接收者与金额', xmr: 'CLSAG 环签名混淆真实输入，一次性隐匿地址保护收款关联，RingCT 隐藏金额。',
-    zec: '零知识证明验证屏蔽票据的支出与金额守恒，池内的接收者与金额保持隐藏，公开边界仍可留下线索。'},
-  {label: '匿名集', xmr: '每个输入使用 16 个候选输出。有效隐私还受诱饵选择及外部信息影响。',
-    zec: '匿名集按池及其历史票据讨论。余额和操作笔数本身无法衡量有效匿名集。'},
-  {label: '选择性披露', xmr: '查看密钥可用于识别入账。核验出账可能需要 key image、交易证明或钱包数据。',
-    zec: '可用能力取决于钱包和池协议，包括入账查看、完整查看或交易级披露。'},
-  {label: 'PoW 与发行机制', xmr: 'RandomX，目标约 120 秒。无固定上限，尾部发行通常每块 0.6 XMR，区块权重惩罚可能降低补贴。',
-    zec: 'Equihash，NU7 起目标约 25 秒。保留减半及 2,100 万上限，NSM 接收按协议移出流通的部分手续费。'},
-  {label: '主网与开发状态', xmr: '主网使用 CLSAG、隐匿地址和 RingCT。FCMP++ 与 Carrot 已有 beta 压力测试，主网尚未生效。',
-    zec: 'Sapling、Orchard、Ironwood 已部署。NU6.3 激活 Ironwood，NU7 后 Sprout 余额不可支出。'},
-];
-
-function Technology({data}: {data?: Economics}) {
+function Technology({data, rows, dataset, economics}: {
+  data?: Economics; rows?: Technique[]; dataset?: Dataset; economics?: Dataset;
+}) {
   return <section id="design">
     <div className="section-heading"><div><h2>网络安全与技术</h2>
       <p>按链查看算力与协议设计。链上隐私保护范围取决于使用方式。</p></div></div>
-    <Hashrate data={data}/>
+    <Hashrate data={data} dataset={economics}/>
     <div className="card technology">
       <div className="technology-labels"><strong>Monero · XMR</strong><strong>Zcash · ZEC</strong></div>
-      {technique.map(row => <div className="technology-row" key={row.label}>
-        <h3>{row.label}</h3><div><p>{row.xmr}</p><p>{row.zec}</p></div>
+      {rows?.map(row => <div className="technology-row" key={row.label}>
+        <h3>{row.label}</h3><div>{assets.map(asset => <p key={asset} data-technology-asset={asset}>
+          {row[asset].map(fact => <span key={fact.id} data-fact-id={fact.id}>
+            {fact.status !== 'mainnet' && <a href={fact.source_url}>{fact.feature}（{fact.status_label}）</a>}
+            {fact.status !== 'mainnet' && ' · '}{fact.value}{' '}
+            {row.label === '匿名集' && fact.limitations && `${fact.limitations} `}
+          </span>)}
+        </p>)}</div>
       </div>)}
-      <div className="source-links">
-        <a href="https://www.getmonero.org/resources/about/">Monero 技术 ↗</a>
-        <a href="https://github.com/monero-project/monero/pull/11440">FCMP++ 进度 ↗</a>
-        <a href="https://github.com/seraphis-migration/monero/releases">压力测试 ↗</a>
-        <a href="https://zips.z.cash/zip-0316">Zcash 查看密钥 ↗</a>
-        <a href="https://zips.z.cash/zip-0258">Ironwood ↗</a>
-        <a href="https://zips.z.cash/zip-0259">NU7 ↗</a>
-      </div>
-      <p className="muted-note">技术资料核验于 2026-11-24 UTC。</p>
+      {dataset && <p className="muted-note">事实表最近核验 {dataset.updated} UTC。主网、开发、测试、提案和退役的定义见统计口径。</p>}
+      <DatasetLinks data={dataset}/>
     </div>
   </section>;
 }
@@ -164,15 +155,16 @@ function App() {
           <DatasetLinks data={dataset(datasetIds.market)} fullHistory/>
         </article>
       </section>
-      <ResearchChart mode="activity" data={econ} network={data?.privacy_network_daily} dataset={dataset(datasetIds.tx)}/>
+      <ResearchChart mode="activity" data={econ} network={data?.privacy_network_daily} dataset={dataset(datasetIds.economics)}/>
       <ZcashPools dataset={dataset(datasetIds.pools)}/>
-      <ResearchChart mode="economics" data={econ} network={data?.privacy_network_daily} dataset={dataset(datasetIds.tx)}/>
-      <Technology data={econ}/>
+      <ResearchChart mode="economics" data={econ} network={data?.privacy_network_daily} dataset={dataset(datasetIds.economics)}/>
+      <Technology data={econ} rows={data?.privacy_technology_registry} dataset={dataset(datasetIds.technology)}
+        economics={dataset(datasetIds.economics)}/>
       <Protocols rows={data?.privacy_protocol_registry ?? []} dataset={dataset(datasetIds.protocols)}/>
       <DatasetCatalog items={catalog}/>
       <section id="sources" className="sources"><div><h2>关于这些数据</h2></div><div>
-        <p>市场及网络数据来自 Coin Metrics Community Data，依据 CC BY-NC 4.0 用于非商业研究。本站进行日频筛选、衍生计算和显示舍入。对应 V0.2 研究数据集的原有指标与下载使用同一快照。</p>
-        <p>新增指标随网页展示，完整研究数据集计划在 V1.1 提供。观测日期使用 UTC，抓取日期单列。</p>
+        <p>市场及网络数据来自 Coin Metrics Community Data，依据 CC BY-NC 4.0 用于非商业研究。本站进行日频筛选、衍生计算和显示舍入。图表与研究下载使用同批 UTC 快照。</p>
+        <p>部分经济图表展示最近三年，CSV 与 Parquet 提供完整历史。原始值和派生值的精度见数据字典。</p>
         <div className="source-links"><a href={coinMetricsDocs}>Coin Metrics 文档 ↗</a>
           <a href="https://github.com/coinmetrics/docs-website/blob/master/asset-metrics/market/priceusd.md">PriceUSD 口径 ↗</a>
           <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0 ↗</a></div>

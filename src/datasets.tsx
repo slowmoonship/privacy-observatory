@@ -2,14 +2,17 @@ export const datasetIds = {
  market: 'privacy_market_daily',
  tx: 'privacy_network_daily',
  protocols: 'privacy_protocol_registry',
+ economics: 'privacy_network_economics_daily',
+ technology: 'privacy_technology_registry',
  pools: 'zcash_value_pools_daily',
 } as const;
 
 export type Dataset = {
  id: string; title: string; summary: string; grain: string; status: string; limitations: string;
  source: {name: string; url: string; license: string; license_url: string | null};
- version: string; rows: number; updated: string; assessed_utc: string;
- coverage: Record<string, {start: string; end: string; rows: number;
+ version: string; rows: number; updated: string;
+ primary_key: string[]; update_kind: 'daily' | 'manual' | 'blocked';
+ coverage: Record<string, {start: string; end: string; rows?: number;
    valid?: Record<string, {start: string; end: string}>}>;
  downloads: Record<string, string>;
  documents: Record<string, string>;
@@ -27,7 +30,7 @@ export function DatasetLinks({data, fullHistory = false}: {data?: Dataset; fullH
    <a href={filePath(data, data.documents.methodology)}>统计口径</a>
    <a href={filePath(data, data.documents.quality)}>质量报告</a>
    <a href={filePath(data, data.documents.manifest)}>Manifest</a>
-   <a href={data.source.url}>来源</a>
+   <a href={data.source.url.startsWith('https://') ? data.source.url : filePath(data, data.source.url)}>来源</a>
    {data.source.license_url && <a href={data.source.license_url}>{data.source.license}</a>}
    {fullHistory && formats.length > 0 && <span>下载包含完整历史，与图表时间筛选无关。</span>}
  </div>;
@@ -47,8 +50,10 @@ export function DatasetCatalog({items}: {items: Dataset[]}) {
      <p>{item.summary}</p>
      <dl className="dataset-meta">
        <div><dt>数据粒度</dt><dd>{item.grain}</dd></div>
+       {item.primary_key.length > 0 && <div><dt>主键</dt><dd><code>{item.primary_key.join(' · ')}</code></dd></div>}
+       <div><dt>更新方式</dt><dd>{{daily: '日频', manual: '人工核验', blocked: '独立研究'}[item.update_kind]}</dd></div>
        <div><dt>行数</dt><dd>{item.rows.toLocaleString('zh-CN')}</dd></div>
-       <div><dt>{Object.keys(item.coverage).length ? '数据截至' : '目录核验日'}</dt><dd>{item.updated} UTC</dd></div>
+       <div><dt>{item.update_kind === 'manual' ? '最近核验日' : '数据截至'}</dt><dd>{item.updated} UTC</dd></div>
        <div><dt>版本</dt><dd>{item.version}</dd></div>
        <div><dt>数据来源</dt><dd>{item.source.name}</dd></div>
        <div><dt>许可证</dt><dd>{item.source.license}</dd></div>
@@ -60,6 +65,7 @@ export function DatasetCatalog({items}: {items: Dataset[]}) {
      </p>)}
      <p className="dataset-limits">{item.limitations}</p>
      <DatasetLinks data={item}/>
+     <a href={filePath(item, item.documents.readme)}>数据集说明</a>
    </article>)}</div>
  </section>;
 }

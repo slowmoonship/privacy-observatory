@@ -26,6 +26,12 @@ CATALOG = {
         summary="当前网页所列协议的主网部署记录。",
         method="每行对应一个协议及一条链，按核验日期整理官方主网地址、角色、机制和资产类型。",
         finding="主网部署的角色和官方出处逐行列出。Base 的 ScopeLift Umbra 和 Solana 的 Umbra Privacy 为不同项目。目录只记录核验范围内的部署事实。"),
+    "privacy_network_economics_daily": dict(title="网络经济完整历史", status="Ready with limitations",
+        summary="XMR 与 ZEC 的交易、区块、费用、发行、供应、算力与价格基础数据。",
+        grain="每个资产每个完整 UTC 日"),
+    "privacy_technology_registry": dict(title="XMR 与 ZEC 技术事实", status="Ready",
+        summary="两链隐私机制、共识、发行和升级的核验记录。",
+        grain="每个资产、技术事实及修订版本"),
     "zcash_value_pools_daily": dict(title="Zcash 每日价值池", status="Blocked",
         summary="ZecStats 来源的每日价值池和全链供应观测。",
         method="以 UTC 日为粒度。屏蔽余额包含 Sprout、Sapling、Orchard 和 Ironwood。Lockbox 单独核算。",
@@ -64,6 +70,8 @@ PROTOCOL_OFFICIAL = {"docs.railgun.org", "docs.privacypools.com", "github.com",
 POOL_STATUS_FILE = "zcash-pool-status.json"
 POOL_STATUS = {"status": "unavailable", "reason": "当前快照的公开展示和低频生产访问授权待确认。"}
 DOCUMENTS = ("schema.json", "methodology.html", "quality_report.html", "manifest.json")
+V11 = ("privacy_network_economics_daily", "privacy_technology_registry")
+V11_DOCUMENTS = ("methodology.md", "quality_report.json")
 SUPPORT = {f"datasets/{name}" for name in ("index.json", "chart-data.json", ECONOMICS, POOL_STATUS_FILE)}
 
 
@@ -82,7 +90,8 @@ def write(path, data):
 def public_files():
     return SUPPORT | {
         f"datasets/{name}/{filename}"
-        for name, policy in CATALOG.items() for filename in DOCUMENTS + (
+        for name, policy in CATALOG.items() for filename in DOCUMENTS + ("README.md",) + (
+            V11_DOCUMENTS if name in V11 else ()) + (
             (f"{name}.csv", f"{name}.parquet") if policy["status"] != "Blocked" else ())
     }
 
@@ -168,12 +177,14 @@ def coverage(rows, fields):
     return result
 
 
-def html_document(path, title, paragraphs, details):
+def html_document(path, title, paragraphs, details, links=None):
     tags = "".join(f"<p>{html.escape(p)}</p>" for p in paragraphs)
     table = "".join(f"<dt>{html.escape(k)}</dt><dd>{html.escape(str(v))}</dd>" for k, v in details.items())
+    anchors = "".join(f'<p><a href="{html.escape(url)}">{html.escape(label)}</a></p>'
+                      for label, url in (links or {}).items())
     path.write_text(
         '<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width">'
-        f'<title>{html.escape(title)}</title><body><main><h1>{html.escape(title)}</h1>{tags}<dl>{table}</dl>'
+        f'<title>{html.escape(title)}</title><body><main><h1>{html.escape(title)}</h1>{tags}<dl>{table}</dl>{anchors}'
         '<p><a href="../../#datasets">返回数据集目录</a></p></main></body></html>\n', encoding="utf-8")
 
 
@@ -188,12 +199,29 @@ def chart_rows(rows, fields):
     return result
 
 
-def emit(source, target):
+def emit(source, target, *, legacy_only=False):
     parent = target / "datasets"
     parent.mkdir(parents=True)
-    index, chart = [], {}
+    index, chart, daily = [], {}, {}
+    research = None
     for name, policy in CATALOG.items():
         origin = source / name
+        if name in V11:
+            if legacy_only:
+                continue
+            from v11_site import emit_bundle, economics_window, technology_rows
+            documents = dict(zip(("schema", "methodology", "quality", "manifest"), DOCUMENTS))
+            documents["readme"] = "README.md"
+            rows, manifest, item = emit_bundle(origin, parent / name, name, policy, documents)
+            index.append(item)
+            if name == V11[0]:
+                research = rows
+                economics = economics_window(rows, manifest)
+                if "refresh" in manifest and read(source / ECONOMICS) != economics:
+                    raise ValueError("Persisted economics JSON differs from the canonical publication unit")
+            else:
+                chart[name] = technology_rows(rows, dt.date.fromisoformat(item["updated"]))
+            continue
         manifest = read(origin / "manifest.json")
         qualification = manifest["release_qualification"]
         if qualification["status"] != policy["status"] or manifest["dataset"] != name:
@@ -234,12 +262,25 @@ def emit(source, target):
             quality = {"检查": "主键唯一、必填非空、CSV 与 Parquet 全表一致",
                        "行数": len(rows), "各列空值": "，".join(f"{k} {v}" for k, v in nulls.items())}
             chart[name] = chart_rows(rows, fields) if fields else rows
+            if fields:
+                daily[name] = rows
+            else:
+                verified = sorted(row["verified_utc"] for row in rows)
+                spans = {"核验日期": {"start": verified[0], "end": verified[-1]}}
         updated = max(span["end"] for span in spans.values()) if spans else qualification["assessed_utc"]
         item = {"id": name, "title": policy["title"], "summary": policy["summary"], "grain": grain,
                 "status": policy["status"], "limitations": policy["finding"], "source": attribution,
                 "version": manifest["version"], "rows": manifest["rows"], "coverage": spans,
                 "updated": updated, "assessed_utc": qualification["assessed_utc"],
                 "downloads": files, "documents": dict(zip(("schema", "methodology", "quality", "manifest"), DOCUMENTS))}
+        item["primary_key"] = schema["primary_key"] if name != "zcash_value_pools_daily" else []
+        item["update_kind"] = ("daily" if name in daily else
+                               "manual" if name == "privacy_protocol_registry" else "blocked")
+        item["documents"]["readme"] = "README.md"
+        (dest / "README.md").write_text(
+            f"# {policy['title']}\n\n{policy['summary']}\n\n{policy['method']}\n\n"
+            "[统计口径](methodology.html) · [质量报告](quality_report.html) · [Manifest](manifest.json)\n",
+            encoding="utf-8")
         html_document(dest / "methodology.html", policy["title"] + " · 统计口径",
                       [policy["method"], "整理方式为字段筛选、规范化与类型转换。"],
                       {"来源": attribution["name"], "来源链接": attribution["url"], "许可": attribution["license"]})
@@ -256,7 +297,7 @@ def emit(source, target):
             if audit["affected_from"]:
                 findings.append(f"审计样本期内曾修订 {audit['affected_from']} 至 {audit['affected_through']}。"
                                 "旧专项结论仅适用于原审计快照。")
-        if spans and name != "zcash_value_pools_daily":
+        if name in daily:
             quality["UTC 日覆盖"] = "；".join(f"{asset.upper()} {span['start']} 至 {span['end']}"
                                             for asset, span in spans.items())
         if name == "privacy_network_daily":
@@ -267,10 +308,14 @@ def emit(source, target):
         index.append(item)
     write(parent / "index.json", index)
     write(parent / "chart-data.json", chart)
-    economics_path = source / ECONOMICS
-    if economics_path.is_symlink():
-        raise ValueError("Symlink in economics inputs")
-    economics = validate_economics(read(economics_path))
+    if legacy_only:
+        economics_path = source / ECONOMICS
+        if economics_path.is_symlink():
+            raise ValueError("Symlink in economics inputs")
+        economics = validate_economics(read(economics_path))
+    else:
+        from v11_site import reconcile
+        reconcile(research, daily)
     # Emit the checked object, never a directory of research inputs or fixtures.
     (parent / ECONOMICS).write_text(json.dumps(economics, ensure_ascii=False, separators=(",", ":")) + "\n",
                                     encoding="utf-8")
@@ -295,7 +340,9 @@ def verify_dist(dist):
     for name in CATALOG:
         folder = dist / "datasets" / name
         manifest = read(folder / "manifest.json")
-        if manifest["files"] != {p.name: digest(p) for p in sorted(folder.iterdir()) if p.name != "manifest.json"}:
+        expected = {p.name: digest(p) for p in sorted(folder.iterdir()) if p.name != "manifest.json"
+                    and (name not in V11 or p.suffix != ".html")}
+        if manifest["files"] != expected:
             raise ValueError(f"Invalid public manifest: {name}")
 
 

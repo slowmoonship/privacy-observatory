@@ -18,6 +18,8 @@ function ShieldedShareWidget() {
           width="440" height="200" referrerPolicy="no-referrer"
           sandbox="allow-popups allow-popups-to-escape-sandbox"/>
       : <button type="button" onClick={() => setVisible(true)}>加载 ZecZcash 挂件</button>}
+    {visible && <p>若挂件未显示，可<a href="https://zeczcash.com/shielded" referrerPolicy="no-referrer">打开 ZecZcash 原页面</a>，
+      或<button type="button" onClick={() => setVisible(false)}>关闭挂件</button>后重试。</p>}
   </aside>;
 }
 
