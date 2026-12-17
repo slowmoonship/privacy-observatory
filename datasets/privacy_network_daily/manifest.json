@@ -1,38 +1,38 @@
 {
   "dataset": "privacy_network_daily",
   "version": "0.2.0",
-  "rows": 8326,
+  "rows": 8328,
   "coverage": {
     "xmr": {
       "start": "2014-04-18",
-      "end": "2026-12-15",
-      "rows": 4625,
+      "end": "2026-12-16",
+      "rows": 4626,
       "valid": {
         "transaction_count": {
           "start": "2014-04-18",
-          "end": "2026-12-15",
+          "end": "2026-12-16",
           "null_rows": 0
         },
         "current_supply_native": {
           "start": "2014-04-18",
-          "end": "2026-12-15",
+          "end": "2026-12-16",
           "null_rows": 0
         }
       }
     },
     "zec": {
       "start": "2016-10-28",
-      "end": "2026-12-15",
-      "rows": 3701,
+      "end": "2026-12-16",
+      "rows": 3702,
       "valid": {
         "transaction_count": {
           "start": "2016-10-28",
-          "end": "2026-12-15",
+          "end": "2026-12-16",
           "null_rows": 0
         },
         "current_supply_native": {
           "start": "2016-10-28",
-          "end": "2026-12-15",
+          "end": "2026-12-16",
           "null_rows": 0
         }
       }
@@ -44,12 +44,12 @@
   },
   "files": {
     "privacy_network_daily.csv": {
-      "sha256": "aed131753cd4a421c833e699f2d9db721135ab4c6e429f36625b780197187813",
-      "bytes": 375475
+      "sha256": "49f7bf342e41313c2d1f25b7fdbc896a602ff088fd30dd582d6d08e8bfeae43b",
+      "bytes": 375565
     },
     "privacy_network_daily.parquet": {
-      "sha256": "c00abdcf9fd8fd40e7fbc61ebb1b13440df56d966c566d5430545d65b79e4bfa",
-      "bytes": 144706
+      "sha256": "d2dcb4367d99650633144a5bd9fdcdb6a91370777a6b9e65f7fc1e01b434c08b",
+      "bytes": 144726
     },
     "schema.json": {
       "sha256": "684a96c65c88d057bdb4d6ae577b5a830708faf40c404494a599e96eb5163e3b",
@@ -64,8 +64,8 @@
     }
   ],
   "refresh": {
-    "observed_through_utc": "2026-12-15",
-    "new_rows": 4,
+    "observed_through_utc": "2026-12-16",
+    "new_rows": 2,
     "revised_rows": 0,
     "revision_first_utc": null,
     "revision_last_utc": null,
