@@ -1,7 +1,7 @@
 {
   "dataset_id": "privacy_network_economics_daily",
   "version": "1.1.0",
-  "rows": 8340,
+  "rows": 8342,
   "primary_key": [
     "asset",
     "date_utc"
@@ -9,14 +9,14 @@
   "coverage": {
     "xmr": {
       "start": "2014-04-18",
-      "end": "2026-12-22",
-      "rows": 4632,
+      "end": "2026-12-23",
+      "rows": 4633,
       "missing_source_days": [],
       "fields": {
         "transaction_count": {
           "first": "2014-04-18",
-          "last": "2026-12-22",
-          "valid": 4632,
+          "last": "2026-12-23",
+          "valid": 4633,
           "missing": 0,
           "zero": 29,
           "source": "TxCnt",
@@ -26,8 +26,8 @@
         },
         "block_count": {
           "first": "2014-04-18",
-          "last": "2026-12-22",
-          "valid": 4632,
+          "last": "2026-12-23",
+          "valid": 4633,
           "missing": 0,
           "zero": 0,
           "source": "BlkCnt",
@@ -37,8 +37,8 @@
         },
         "fee_total_native": {
           "first": "2014-04-18",
-          "last": "2026-12-22",
-          "valid": 4632,
+          "last": "2026-12-23",
+          "valid": 4633,
           "missing": 0,
           "zero": 29,
           "source": "FeeTotNtv",
@@ -48,8 +48,8 @@
         },
         "issuance_native": {
           "first": "2014-04-18",
-          "last": "2026-12-22",
-          "valid": 4632,
+          "last": "2026-12-23",
+          "valid": 4633,
           "missing": 0,
           "zero": 0,
           "source": "IssTotNtv",
@@ -59,8 +59,8 @@
         },
         "current_supply_native": {
           "first": "2014-04-18",
-          "last": "2026-12-22",
-          "valid": 4632,
+          "last": "2026-12-23",
+          "valid": 4633,
           "missing": 0,
           "zero": 0,
           "source": "SplyCur",
@@ -70,8 +70,8 @@
         },
         "hash_rate": {
           "first": "2014-04-18",
-          "last": "2026-12-22",
-          "valid": 4632,
+          "last": "2026-12-23",
+          "valid": 4633,
           "missing": 0,
           "zero": 0,
           "source": "HashRate",
@@ -81,8 +81,8 @@
         },
         "reference_price_usd": {
           "first": "2014-05-20",
-          "last": "2026-12-22",
-          "valid": 4600,
+          "last": "2026-12-23",
+          "valid": 4601,
           "missing": 32,
           "zero": 0,
           "source": "PriceUSD",
@@ -92,43 +92,43 @@
         },
         "transaction_count_ma7": {
           "first": "2014-04-24",
-          "last": "2026-12-22",
-          "valid": 4626,
+          "last": "2026-12-23",
+          "valid": 4627,
           "missing": 6,
           "zero": 0
         },
         "transaction_count_ma30": {
           "first": "2014-05-17",
-          "last": "2026-12-22",
-          "valid": 4603,
+          "last": "2026-12-23",
+          "valid": 4604,
           "missing": 29,
           "zero": 0
         },
         "fee_mean_native": {
           "first": "2014-04-18",
-          "last": "2026-12-22",
-          "valid": 4603,
+          "last": "2026-12-23",
+          "valid": 4604,
           "missing": 29,
           "zero": 0
         },
         "fee_total_usd": {
           "first": "2014-05-20",
-          "last": "2026-12-22",
-          "valid": 4600,
+          "last": "2026-12-23",
+          "valid": 4601,
           "missing": 32,
           "zero": 29
         },
         "fee_mean_usd": {
           "first": "2014-05-20",
-          "last": "2026-12-22",
-          "valid": 4571,
+          "last": "2026-12-23",
+          "valid": 4572,
           "missing": 61,
           "zero": 0
         },
         "supply_growth_365d_pct": {
           "first": "2015-04-18",
-          "last": "2026-12-22",
-          "valid": 4267,
+          "last": "2026-12-23",
+          "valid": 4268,
           "missing": 365,
           "zero": 0
         }
@@ -136,14 +136,14 @@
     },
     "zec": {
       "start": "2016-10-28",
-      "end": "2026-12-22",
-      "rows": 3708,
+      "end": "2026-12-23",
+      "rows": 3709,
       "missing_source_days": [],
       "fields": {
         "transaction_count": {
           "first": "2016-10-28",
-          "last": "2026-12-22",
-          "valid": 3708,
+          "last": "2026-12-23",
+          "valid": 3709,
           "missing": 0,
           "zero": 0,
           "source": "TxCnt",
@@ -153,8 +153,8 @@
         },
         "block_count": {
           "first": "2016-10-28",
-          "last": "2026-12-22",
-          "valid": 3708,
+          "last": "2026-12-23",
+          "valid": 3709,
           "missing": 0,
           "zero": 0,
           "source": "BlkCnt",
@@ -164,8 +164,8 @@
         },
         "fee_total_native": {
           "first": "2016-10-28",
-          "last": "2026-12-22",
-          "valid": 3708,
+          "last": "2026-12-23",
+          "valid": 3709,
           "missing": 0,
           "zero": 0,
           "source": "FeeTotNtv",
@@ -175,8 +175,8 @@
         },
         "issuance_native": {
           "first": "2016-10-28",
-          "last": "2026-12-22",
-          "valid": 3708,
+          "last": "2026-12-23",
+          "valid": 3709,
           "missing": 0,
           "zero": 0,
           "source": "IssTotNtv",
@@ -186,8 +186,8 @@
         },
         "current_supply_native": {
           "first": "2016-10-28",
-          "last": "2026-12-22",
-          "valid": 3708,
+          "last": "2026-12-23",
+          "valid": 3709,
           "missing": 0,
           "zero": 0,
           "source": "SplyCur",
@@ -197,8 +197,8 @@
         },
         "hash_rate": {
           "first": "2016-10-28",
-          "last": "2026-12-22",
-          "valid": 3708,
+          "last": "2026-12-23",
+          "valid": 3709,
           "missing": 0,
           "zero": 0,
           "source": "HashRate",
@@ -208,8 +208,8 @@
         },
         "reference_price_usd": {
           "first": "2016-10-29",
-          "last": "2026-12-22",
-          "valid": 3707,
+          "last": "2026-12-23",
+          "valid": 3708,
           "missing": 1,
           "zero": 0,
           "source": "PriceUSD",
@@ -219,43 +219,43 @@
         },
         "transaction_count_ma7": {
           "first": "2016-11-03",
-          "last": "2026-12-22",
-          "valid": 3702,
+          "last": "2026-12-23",
+          "valid": 3703,
           "missing": 6,
           "zero": 0
         },
         "transaction_count_ma30": {
           "first": "2016-11-26",
-          "last": "2026-12-22",
-          "valid": 3679,
+          "last": "2026-12-23",
+          "valid": 3680,
           "missing": 29,
           "zero": 0
         },
         "fee_mean_native": {
           "first": "2016-10-28",
-          "last": "2026-12-22",
-          "valid": 3708,
+          "last": "2026-12-23",
+          "valid": 3709,
           "missing": 0,
           "zero": 0
         },
         "fee_total_usd": {
           "first": "2016-10-29",
-          "last": "2026-12-22",
-          "valid": 3707,
+          "last": "2026-12-23",
+          "valid": 3708,
           "missing": 1,
           "zero": 0
         },
         "fee_mean_usd": {
           "first": "2016-10-29",
-          "last": "2026-12-22",
-          "valid": 3707,
+          "last": "2026-12-23",
+          "valid": 3708,
           "missing": 1,
           "zero": 0
         },
         "supply_growth_365d_pct": {
           "first": "2017-10-28",
-          "last": "2026-12-22",
-          "valid": 3343,
+          "last": "2026-12-23",
+          "valid": 3344,
           "missing": 365,
           "zero": 0
         }
@@ -269,8 +269,8 @@
       "catalogue": "https://community-api.coinmetrics.io/v4/catalog-v2/asset-metrics",
       "license_url": "https://github.com/coinmetrics/data#license",
       "requests": [
-        "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=xmr&metrics=TxCnt%2CBlkCnt%2CFeeTotNtv%2CIssTotNtv%2CSplyCur%2CPriceUSD%2CHashRate%2CCapMrktCurUSD&frequency=1d&start_time=2014-04-18&end_time=2026-12-22&page_size=1000",
-        "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=zec&metrics=TxCnt%2CBlkCnt%2CFeeTotNtv%2CIssTotNtv%2CSplyCur%2CPriceUSD%2CHashRate%2CCapMrktCurUSD&frequency=1d&start_time=2016-10-28&end_time=2026-12-22&page_size=1000"
+        "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=xmr&metrics=TxCnt%2CBlkCnt%2CFeeTotNtv%2CIssTotNtv%2CSplyCur%2CPriceUSD%2CHashRate%2CCapMrktCurUSD&frequency=1d&start_time=2014-04-18&end_time=2026-12-23&page_size=1000",
+        "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=zec&metrics=TxCnt%2CBlkCnt%2CFeeTotNtv%2CIssTotNtv%2CSplyCur%2CPriceUSD%2CHashRate%2CCapMrktCurUSD&frequency=1d&start_time=2016-10-28&end_time=2026-12-23&page_size=1000"
       ]
     }
   ],
@@ -286,8 +286,8 @@
     "shared_formula_module_sha256": "4a08230db0285b600ea90656b7c9c4b7c496c8d0968384ef422195d1a2e82bcc",
     "pyarrow": "22.0.0"
   },
-  "observed_at": "2026-12-23T11:46:45+00:00",
-  "observed_through_utc": "2026-12-22",
+  "observed_at": "2026-12-24T11:53:21+00:00",
+  "observed_through_utc": "2026-12-23",
   "release_status": "public",
   "known_limits": [
     "Early reference prices are missing.",
@@ -306,15 +306,15 @@
       "bytes": 3775
     },
     "privacy_network_economics_daily.csv": {
-      "sha256": "da0ec5463496f98c065da771179afc3404fbecbdf64bec05db187d65d1571162",
-      "bytes": 2342292
+      "sha256": "4bfbbac95d4bf21cf1c02121160ca7626c315430428e9bdb83586b9e326b7cee",
+      "bytes": 2342863
     },
     "privacy_network_economics_daily.parquet": {
-      "sha256": "7b1c2511528c496fd2ba7a637bcf38fffe9bdced279017cd404c40df5cd509e3",
-      "bytes": 995614
+      "sha256": "3d3df01a090f2459c6f2c4a0ae5834906bd5d6dd92d0c094f7ed949459ed1fa5",
+      "bytes": 995936
     },
     "quality_report.json": {
-      "sha256": "3c44c74ef3422eb6e1f1457f1829b8e611a1331a210bc5b03f3c5e6a042ca856",
+      "sha256": "872525e48a36df02d7e586f5b7f5bcdda9c09bb625f06d0518c57b2001455456",
       "bytes": 8159
     },
     "schema.json": {
@@ -323,25 +323,25 @@
     }
   },
   "refresh": {
-    "observed_through_utc": "2026-12-22",
+    "observed_through_utc": "2026-12-23",
     "assets": {
       "xmr": {
         "start": "2014-04-18",
-        "end": "2026-12-22",
+        "end": "2026-12-23",
         "pages": 5,
-        "rows": 4632
+        "rows": 4633
       },
       "zec": {
         "start": "2016-10-28",
-        "end": "2026-12-22",
+        "end": "2026-12-23",
         "pages": 4,
-        "rows": 3708
+        "rows": 3709
       }
     },
     "revisions": {
       "xmr": {
         "new_dates": [
-          "2026-12-22"
+          "2026-12-23"
         ],
         "missing_dates": [],
         "revised_source_rows": 0,
@@ -352,7 +352,7 @@
       },
       "zec": {
         "new_dates": [
-          "2026-12-22"
+          "2026-12-23"
         ],
         "missing_dates": [],
         "revised_source_rows": 0,
