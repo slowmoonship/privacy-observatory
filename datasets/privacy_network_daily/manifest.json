@@ -1,38 +1,38 @@
 {
   "dataset": "privacy_network_daily",
   "version": "0.2.0",
-  "rows": 8350,
+  "rows": 8352,
   "coverage": {
     "xmr": {
       "start": "2014-04-18",
-      "end": "2026-12-27",
-      "rows": 4637,
+      "end": "2026-12-28",
+      "rows": 4638,
       "valid": {
         "transaction_count": {
           "start": "2014-04-18",
-          "end": "2026-12-27",
+          "end": "2026-12-28",
           "null_rows": 0
         },
         "current_supply_native": {
           "start": "2014-04-18",
-          "end": "2026-12-27",
+          "end": "2026-12-28",
           "null_rows": 0
         }
       }
     },
     "zec": {
       "start": "2016-10-28",
-      "end": "2026-12-27",
-      "rows": 3713,
+      "end": "2026-12-28",
+      "rows": 3714,
       "valid": {
         "transaction_count": {
           "start": "2016-10-28",
-          "end": "2026-12-27",
+          "end": "2026-12-28",
           "null_rows": 0
         },
         "current_supply_native": {
           "start": "2016-10-28",
-          "end": "2026-12-27",
+          "end": "2026-12-28",
           "null_rows": 0
         }
       }
@@ -44,12 +44,12 @@
   },
   "files": {
     "privacy_network_daily.csv": {
-      "sha256": "c1a1af89895507d3579667628387613ff90fd57d224de400f1969ae4ca14f55a",
-      "bytes": 376564
+      "sha256": "61098358f8af5d20f97b192be8541b27cb06670abb6b7a8cdd6756b23ae30485",
+      "bytes": 376655
     },
     "privacy_network_daily.parquet": {
-      "sha256": "b1c649fd0dc47f1584ae2e7ca9dd0c56051362eec12586835c26ea140e4d0b2b",
-      "bytes": 145107
+      "sha256": "362d87f1538153f62a07f6326aeebd2e78e14b4df963ec55f6661be4ed7db248",
+      "bytes": 145131
     },
     "schema.json": {
       "sha256": "684a96c65c88d057bdb4d6ae577b5a830708faf40c404494a599e96eb5163e3b",
@@ -64,7 +64,7 @@
     }
   ],
   "refresh": {
-    "observed_through_utc": "2026-12-27",
+    "observed_through_utc": "2026-12-28",
     "new_rows": 2,
     "revised_rows": 0,
     "revision_first_utc": null,
