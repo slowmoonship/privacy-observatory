@@ -1,28 +1,28 @@
 {
   "dataset": "privacy_market_daily",
   "version": "0.2.0",
-  "rows": 8352,
+  "rows": 8354,
   "coverage": {
     "xmr": {
       "start": "2014-04-18",
-      "end": "2026-12-28",
-      "rows": 4638,
+      "end": "2026-12-29",
+      "rows": 4639,
       "valid": {
         "market_cap_usd": {
           "start": "2014-05-20",
-          "end": "2026-12-28",
+          "end": "2026-12-29",
           "null_rows": 32
         }
       }
     },
     "zec": {
       "start": "2016-10-28",
-      "end": "2026-12-28",
-      "rows": 3714,
+      "end": "2026-12-29",
+      "rows": 3715,
       "valid": {
         "market_cap_usd": {
           "start": "2016-10-29",
-          "end": "2026-12-28",
+          "end": "2026-12-29",
           "null_rows": 1
         }
       }
@@ -34,12 +34,12 @@
   },
   "files": {
     "privacy_market_daily.csv": {
-      "sha256": "24848bf085effdc2c2ba81624025705e9dc9c07727421ce5baa2d92d0b3bfbef",
-      "bytes": 449327
+      "sha256": "5baa198972400ac94219f898e77d227d69402532f7b844a672d0670afa1aa87a",
+      "bytes": 449435
     },
     "privacy_market_daily.parquet": {
-      "sha256": "c59daa90df7fc3c486d711f60d502d0239715d81408b607df6aa7593d78da91d",
-      "bytes": 170259
+      "sha256": "7c6b54509d8f3c24be6c5273f0811d5cd076799a8520512e9657dd0a40e9ebed",
+      "bytes": 170320
     },
     "schema.json": {
       "sha256": "0f4d259f7921898c5ebf6523b409225971ed88d2df4df890acad815b3398871b",
@@ -54,7 +54,7 @@
     }
   ],
   "refresh": {
-    "observed_through_utc": "2026-12-28",
+    "observed_through_utc": "2026-12-29",
     "new_rows": 2,
     "revised_rows": 0,
     "revision_first_utc": null,
